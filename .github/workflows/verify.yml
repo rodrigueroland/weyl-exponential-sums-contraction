@@ -1,0 +1,92 @@
+name: Verify Lean 4 & Python
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  verify-python:
+    name: Exact Python Verification
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run exact integer/rational verification script
+        run: |
+          python scripts/verify_pass12_weyl_exponential_sums.py \
+            --output /tmp/weyl_exponential_sums_witnesses.json \
+            --tex-output /tmp/weyl_exponential_sums_numbers.tex
+
+      - name: Verify reproduced JSON and LaTeX macros match repository
+        run: |
+          python - << 'EOF'
+          import json
+          from pathlib import Path
+
+          repo_json = json.loads(Path("data/weyl_exponential_sums_witnesses.json").read_text(encoding="utf-8"))
+          gen_json = json.loads(Path("/tmp/weyl_exponential_sums_witnesses.json").read_text(encoding="utf-8"))
+          assert repo_json == gen_json, "Generated JSON differs from data/weyl_exponential_sums_witnesses.json"
+
+          repo_tex = Path("paper/weyl_exponential_sums_numbers.tex").read_text(encoding="utf-8").replace("\r\n", "\n")
+          gen_tex = Path("/tmp/weyl_exponential_sums_numbers.tex").read_text(encoding="utf-8").replace("\r\n", "\n")
+          assert repo_tex == gen_tex, "Generated LaTeX macros differ from paper/weyl_exponential_sums_numbers.tex"
+
+          print("Exact JSON and LaTeX macros verified identically.")
+          EOF
+
+  verify-lean:
+    name: Lean 4.36.0 Build, Axiom Audit & Kernel Re-check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Build Lean 4 formalization and run kernel re-checker
+        working-directory: lean
+        run: |
+          export PATH="$HOME/.elan/bin:$PATH"
+          lean --version
+          lake build
+          lake exe verify_axioms
+          lake env leanchecker WeylSums
+
+      - name: Audit axioms for all 35 statements (zero sorry, zero custom axioms)
+        working-directory: lean
+        run: |
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake env lean Main.lean 2>&1 | tee axioms.log
+          python3 - << 'EOF'
+          import re
+          from pathlib import Path
+
+          lines = [l.strip() for l in Path("axioms.log").read_text(encoding="utf-8").splitlines() if l.strip()]
+          allowed = {"propext", "Quot.sound", "Classical.choice"}
+          matched = 0
+          for line in lines:
+              assert "sorry" not in line.lower(), f"Forbidden sorry detected: {line}"
+              m1 = re.match(r"^'WeylSums\.[^']+' depends on axioms: \[(.*)\]$", line)
+              m2 = re.match(r"^'WeylSums\.[^']+' does not depend on any axioms$", line)
+              if m1:
+                  axioms = {a.strip() for a in m1.group(1).split(",") if a.strip()}
+                  extra = axioms - allowed
+                  assert not extra, f"Unexpected axioms {extra} in: {line}"
+                  matched += 1
+              elif m2:
+                  matched += 1
+          assert matched == 35, f"Expected 35 verified statements, found {matched}"
+          print(f"Verified {matched}/35 statements with zero sorry and only standard axioms.")
+          EOF

@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+title: "Subexponential Deterministic Evaluation of General Polynomial Exponential Sums via Linear-Wire Boolean Tensor Contraction"
+message: "If you use this manuscript, Lean 4 formalization, or verification script, please cite this work as below."
+type: software
+authors:
+  - family-names: "ROLAND"
+    given-names: "Rodrigue"
+    orcid: "https://orcid.org/0009-0007-1319-7083"
+repository-code: "https://github.com/rodrigueroland/weyl-exponential-sums-contraction"
+license: "MIT"
+version: "1.0.0"
+date-released: "2026-12-17"
+keywords:
+  - "Weyl exponential sums"
+  - "Birch sums"
+  - "Boolean tensor network contraction"
+  - "Cauchy-Hermite deformation"
+  - "bivariate interpolation"
+  - "Lean 4"
+  - "formal verification"
+abstract: >-
+  Deterministic subexponential-time, polynomial-space reduction for evaluating
+  general rational polynomial exponential sums of any fixed total degree k >= 3
+  over arbitrary integer boxes in O_k(n) wires (breaking the Theta(n log n)
+  integer-multiplication wire barrier), yielding deterministic p^{o(1)}
+  evaluation of degree-k Birch/Weyl sums modulo prime p, tightened finite
+  one-step leaf-visit witnesses down to 2^{1606} (717.9x exponent reduction
+  over published Appendix D), exact packing and non-diagonal geode barriers,
+  35 pure Lean 4.36.0 verified theorems (zero sorry, zero custom axioms,
+  zero Mathlib), and an exact standard-library Python verification suite.

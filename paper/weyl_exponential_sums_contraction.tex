@@ -1,0 +1,354 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\IfFileExists{letltxmacro.sty}{%
+  \usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}%
+}{%
+  \usepackage{url}%
+}
+\newcommand{\leanid}[1]{{\small\texttt{#1}}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\FF}{\mathbb{F}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\poly}{\operatorname{poly}}
+
+\input{weyl_exponential_sums_numbers}
+
+% Author ORCID: https://orcid.org/0009-0007-1319-7083
+\makeatletter
+\@ifpackageloaded{hyperref}{\hypersetup{pdftitle={Subexponential Deterministic Evaluation of General Polynomial Exponential Sums via Linear-Wire Boolean Tensor Contraction},pdfauthor={Rodrigue ROLAND (ORCID: 0009-0007-1319-7083)},pdfsubject={17 December 2026 | ORCID: https://orcid.org/0009-0007-1319-7083},pdfkeywords={Weyl exponential sums, Birch sums, Boolean tensor network contraction, Cauchy-Hermite deformation, Bivariate interpolation, Lean 4, ORCID: 0009-0007-1319-7083}}}{\pdfinfo{/Title (Subexponential Deterministic Evaluation of General Polynomial Exponential Sums via Linear-Wire Boolean Tensor Contraction) /Author (Rodrigue ROLAND (ORCID: 0009-0007-1319-7083)) /Subject (17 December 2026 | ORCID: https://orcid.org/0009-0007-1319-7083) /Keywords (Weyl exponential sums, Birch sums, Boolean tensor network contraction, Cauchy-Hermite deformation, Bivariate interpolation, Lean 4, ORCID: 0009-0007-1319-7083)}}
+\makeatother
+
+\title{\textbf{Subexponential Deterministic Evaluation of General Polynomial Exponential Sums via Linear-Wire Boolean Tensor Contraction}}
+\author{Rodrigue ROLAND}
+\date{17 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We construct a deterministic subexponential-time, polynomial-space reduction for evaluating general rational polynomial exponential sums
+\[
+  S(P, \mathcal{B}) = \sum_{x \in \mathcal{B} \cap \ZZ^a} \exp\!\bigl(2\pi i\,P(x)\bigr)
+\]
+of any fixed total degree $k \ge 3$ over an arbitrary integer box $\mathcal{B} = \prod_{i=1}^a [l_i, l_i + L_i)$ of volume $V = \prod_{i=1}^a L_i$ and bit length $n = \sum_{i=1}^a \lceil \log_2 L_i \rceil$, to absolute error at most $2^{-b}$ on the unnormalized sum. A naive Boolean circuit for multiplying $n$-bit integers requires $\Theta(n\log n)$ wires (Harvey--van der Hoeven), which when plugged into OpenAI's Boolean tensor contraction theorem (Appendix~D, $2^{O(s/\sqrt{\log s})}$) yields $2^{O(n\sqrt{\log n})} \gg 2^n$, worse than brute force. We break this $n\log n$ wire barrier and maintain strictly $O_k(n)$ wires via three ingredients: (i) a short phase representative $D(x) = C(x) - \mu q \in [0, \tfrac{3}{2}\mu) \subset [0, 2\mu)$ that removes $\log \mu$ from the wire count without computing $\lfloor C(x)/\mu \rfloor$; (ii) bivariate $(Y, Z)$ base-$(B, B^r)$ interpolation coupled with a signed carry chain that exploits the high-degree vertices permitted by Appendix~D to handle dense degree-$k$ polynomials in $O_k(n)$ wires; and (iii) for linear precision $b = O(n)$, a single-contraction polynomial reduction in $(\ZZ/2^{P_0}\ZZ)[X]/(X^\ell)$.
+
+As a headline consequence, for fixed degree $k \ge 3$ and dimension $a = O_k(n^{9/10}/\log n)$, $S(P,\mathcal{B})$ is computed deterministically in binary time $2^{O_k(n/\sqrt{\log n})}\poly(\mathcal{L}+b)$ and polynomial space; in particular, general one-dimensional degree-$k$ Birch/Weyl sums modulo a large prime $p$ are evaluated deterministically in $p^{o(1)} = 2^{O_k(\log p / \sqrt{\log\log p})}$ time, asymptotically beating classical $\widetilde{O}(p^{1-1/k})$ splitting. Coupling our wire/degree trade-off with the sharp tapered Cauchy--Hermite analysis of our companion paper (Zenodo, \texttt{10.5281/zenodo.24614957}) reduces exact one-step finite leaf-visit witnesses from $2^{\WeylNineTenthsPubExp}$ (published Appendix~D at $\Delta_L \le M^{9/10}$) to $2^{\WeylNineTenthsExp}$ ($\Delta_L \le M^{9/10}$), $2^{\WeylThreeQuartersExp}$ ($\Delta_L \le M^{3/4}$), $2^{\WeylTwoThirdsExp}$ ($\Delta_L \le M^{2/3}$, single-contraction regime, $\WeylTwoThirdsGain\times$ smaller wire exponent), and $2^{\WeylSqrtLogExp}$ ($\Delta_L \le \sqrt{M\log_2 M}$, fixed dimension / 1D Birch--Weyl sums, $\WeylSqrtLogGain\times$ smaller wire exponent, within $11$ bits of the degree-$3$ floor $2^{\WeylFloorExp}$). Conversely, we prove two exact structural obstructions: the packing ceiling $19u \le 3w$ (at optimal $r=9$) locks generic Cauchy--Hermite contraction above $\Omega(n/\sqrt{\log n})$ and blocks $L_N[1/2, c]$, while a universal non-diagonal $2^{-2n/3}$ exposure barrier closes rank-$r$ scored exterior powers from \emph{Arithmetic Tensor Geometry}. All 35 core algebraic, carry, polynomial-ring, packing, and geometric barrier statements are mechanically verified in pure Lean~4.36.0 with zero \texttt{sorry} and zero custom axioms.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Evaluating rational exponential sums $S = \sum_{x \in \mathcal{B} \cap \ZZ^a} e(P(x))$, where $e(t) := \exp(2\pi i t)$, is a central computational problem at the intersection of analytic number theory and cryptanalysis. For quadratic phases ($k = 2$), Poisson summation and Gauss-sum reciprocity yield polynomial-time evaluation in one dimension and structured reductions on boxes~\cite{Zha26}. For degree $k \ge 3$---starting with incomplete cubic Weyl sums $\sum_{x=0}^{N-1} e(\alpha x^3 + \beta x^2 + \gamma x + \delta)$ and one-dimensional Birch sums $\sum_{x=0}^{p-1} e((a x^3 + b x)/p)$ modulo a large prime $p$---no general polynomial-time algorithm is known, and classical splitting methods achieve $\widetilde{O}(p^{1 - 1/k})$ (e.g.\ $\widetilde{O}(p^{2/3})$ for $k=3$).
+
+Following OpenAI's subexponential Boolean tensor network contraction theorem~\cite[Theorem~D.1]{Ope26}---which contracts a bipartite network with $M = O(s)$ wires and maximum degree $\Delta \le \lceil s^{9/10} \rceil$ over $(\ZZ/2^{P_0}\ZZ)[V]/(V^\ell)$ in deterministic time $(s + \mathcal{L}_{\mathrm{net}})^{O(1)} 2^{O(s/\sqrt{\log_2 s})}$ and polynomial space---it is natural to ask whether general higher-degree exponential sums inherit a $V^{o(1)} = 2^{O(n/\sqrt{\log n})}$ algorithm.
+
+\medskip
+\noindent\textbf{Why this is not a trivial corollary of Theorem~D.1.}
+A direct Boolean circuit computing $x^3$ (or $x^k$) for an $n$-bit integer $x$ via integer multiplication requires $\Theta(n\log n)$ gates and wires, even using Harvey--van der Hoeven's optimal $O(n\log n)$ algorithm~\cite{HvdH21}. Feeding $s = \Theta(n\log n)$ wires into Theorem~D.1 gives
+\[
+  2^{O(s/\sqrt{\log s})} = 2^{O(n\sqrt{\log n})} \gg 2^n,
+\]
+which is asymptotically \emph{worse than brute-force summation over all $V \le 2^n$ points}. Furthermore, a rational phase $P(x) = C(x)/\mu$ can have an arbitrarily large denominator $\mu$ ($\log_2 \mu \gg n$) and dense multivariate terms ($T = \binom{a+k}{k}$ monomials), both of which would inflate the wire count beyond $O(n)$ if treated naively.
+
+\medskip
+\noindent\textbf{Companion scope and honesty of finite thresholds.}
+This article is a companion to~\cite{Rol26} (Zenodo, \texttt{10.5281/zenodo.24614957}), where we tightened the $2$-adic Hermite loss, active-only $[r]^u$ packing ($r=9$), per-family rounding, and two-pass bipartite labeling of~\cite[Appendix~D]{Ope26}. Throughout, any call to~\cite[Theorem~D.1]{Ope26} is conditional on the correctness of that cited contraction theorem; all algebraic reductions, error bounds, wire/degree trade-offs, exact integer leaf-visit witnesses, structural barriers, and all 35 Lean~4.36.0 proofs established here are unconditional. As in~\cite{Rol26} and~\cite{Sze26}, we keep a strict separation between finite one-step leaf-visit witnesses ($B_{\mathrm{leaf}} < M$) and practical bit-operation speedups: at $256$ bits, none of these constructions establishes a practical speedup over direct enumeration or classical splitting.
+
+\subsection*{Summary of contributions}
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{Linear-wire degree-$k$ reduction ($k \ge 3$) and deterministic $p^{o(1)}$ Birch/Weyl sums (Sections~\ref{sec:moments}--\ref{sec:bivariate}):} We generalize the cubic short-representative, CRT integer-moment, and bivariate $(Y, Z)$ signed-carry construction to arbitrary fixed total degree $k \ge 3$ (Theorems~\ref{thm:short-rep}, \ref{thm:main-moments}, and~\ref{thm:bivariate-carry}). The wire count stays strictly $O_k(n + d r w) = O_k(n)$ regardless of denominator bit length $\log \mu$ and monomial density $T \le \binom{a+k}{k}$, yielding deterministic $2^{O_k(n/\sqrt{\log n})}\poly(\mathcal{L}+b)$ evaluation and $p^{o(1)}$ deterministic evaluation of degree-$k$ Birch/Weyl sums modulo prime $p$ (Corollary~\ref{cor:birch}).
+  \item \textbf{Single-contraction polynomial ring and exact degree floor (Section~\ref{sec:single}):} For linear precision $b = O(n)$, Theorem~\ref{thm:single-contraction} computes both real and imaginary parts in one call to Theorem~D.1 over $(\ZZ/2^{P_0}\ZZ)[X]/(X^\ell)$, while Proposition~\ref{prop:single-floor} proves the structural truncation-length floor $\ell \ge g^3 \implies \Delta_{\mathrm{phase}} = \Omega(n^{2/3})$.
+  \item \textbf{Tight finite one-step witnesses down to $2^{\WeylSqrtLogExp}$ and white-box dimension scaling (Section~\ref{sec:witnesses}):} Choosing the block-width parameter $r = \lceil n^{1-\alpha}\rceil$ smoothly trades dimension $d = O_k(n^\alpha/\log n)$ against left degree $\Delta_L = O_k(n^\alpha)$. At fixed dimension ($r = \lceil \sqrt{n/w}\rceil$, $\Delta_L = O_k(\sqrt{n\log n})$), the left pass in~\cite[eq.~(7)]{Rol26} matches the $\Delta_R = 2$ right-pass floor, lowering the exact one-step leaf-visit witness from $2^{\WeylNineTenthsPubExp}$ to $2^{\WeylSqrtLogExp}$ (Table~\ref{tab:witnesses}, $\WeylSqrtLogGain\times$ smaller wire exponent). Proposition~\ref{prop:growing-dim} separates the white-box growing-dimension regime $a\log(n+2) = o(n)$ from the black-box theorem.
+  \item \textbf{Structural barriers beyond generic tensor contraction and 35 pure Lean~4.36.0 proofs (Sections~\ref{sec:barriers}--\ref{sec:lean}):} Theorem~\ref{thm:packing-barrier} proves the exact integer packing ceilings $19u \le 3w$ (at optimal $r=9$) and $26u \le w$ (in~\cite{Ope26}), showing why no parameter tuning of Cauchy--Hermite contraction reaches $L_N[1/2, c]$. Theorem~\ref{thm:nondiag-barrier} extends the $2^{-2n/3}$ geode support barrier to arbitrary non-diagonal distributions and rank-$r$ scored exterior powers~\cite{Ope26b}. Every core identity is mechanically verified in pure Lean~4.36.0 (Table~\ref{tab:lean}) and numerically audited across degrees $k \in \{3, 4, 5\}$ (Table~\ref{tab:audits}).
+\end{enumerate}
+
+\section{Short phase representatives and exact integer moments}
+\label{sec:moments}
+
+Fix an integer total degree $k \ge 3$. Let $P \in \QQ[X_1, \dots, X_a]$ have total degree at most $k$, and let $\mathcal{B} = \prod_{i=1}^a [l_i, l_i + L_i) \cap \ZZ^a$ be an integer box with $L_i \ge 1$. Removing fixed coordinates ($L_i = 1$) by substitution, assume $L_i \ge 2$ for $i = 1, \dots, a$ and set
+\[
+  V = \prod_{i=1}^a L_i, \qquad n = \sum_{i=1}^a \lceil \log_2 L_i \rceil, \qquad \log_2 V \le n \le 2 \log_2 V.
+\]
+Let $\mathcal{L}$ denote the input bit length of $(P, l, L)$ and let $b \ge 0$ be the requested absolute accuracy parameter. Translating $x_i \mapsto x_i + l_i$ puts the box in $\prod_{i=1}^a [0, L_i)$, expanding $P$ and reducing each rational coefficient modulo~$1$ over a common denominator $\mu \ge 1$ in time $\poly_k(\mathcal{L})$:
+\[
+  P(x + l) \equiv \frac{C(x)}{\mu} \pmod{1}, \qquad C(x) = \sum_{\nu} c_\nu x^\nu, \qquad 0 \le c_\nu < \mu,
+\]
+with at most $t \le \binom{a+k}{k}$ monomials ($t \ge 1$). Note that $\log_2 \mu$ may be arbitrarily larger than $n$.
+
+\begin{theorem}[Degree-$k$ short phase representative]
+\label{thm:short-rep}
+Set $h = k n + \lceil \log_2(t + 1) \rceil + 1$, $Q = 2^h$, and define the coarse integer polynomial
+\[
+  A(x) = \sum_{\nu} a_\nu x^\nu, \qquad a_\nu = \left\lfloor \frac{Q c_\nu}{\mu} \right\rfloor \in [0, Q).
+\]
+For every $x \in \prod_{i=1}^a [0, L_i)$, let $(q, u_0)$ be the unique Euclidean pair satisfying $A(x) = Q q + u_0$ with $0 \le u_0 < Q$, and define $D(x) := C(x) - \mu q$. Then:
+\begin{enumerate}[label=(\alph*),leftmargin=1.8em,itemsep=2pt]
+  \item $0 \le D(x) < \tfrac{3}{2}\mu < 2\mu$, and $e(P(x+l)) = e(D(x)/\mu)$ identically;
+  \item $a_\nu$, $u_0$, and $q$ each fit in $O_k(n)$ bits, independently of $\log_2 \mu$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Every coordinate satisfies $0 \le x_i < L_i \le 2^{\lceil \log_2 L_i \rceil}$, so any monomial $x^\nu$ of total degree $\le k$ satisfies $0 \le x^\nu \le 2^{kn}$ (\leanid{degree\_k\_monomial\_bound}). Since $\mu a_\nu \le Q c_\nu < \mu a_\nu + \mu$ for each of the $t$ terms, summing over $\nu$ yields $0 \le Q C(x) - \mu A(x) \le t \mu 2^{kn}$ (\leanid{coarse\_monomial\_bound}). By choice of $h$, $2 t 2^{kn} < 2^h = Q$, so $0 \le 2(Q C(x) - \mu A(x)) < \mu Q$ (\leanid{coarse\_poly\_error\_bound}). Substituting $A(x) = Q q + u_0$ into the exact identity $Q(C(x) - \mu q) = (Q C(x) - \mu A(x)) + \mu u_0$ (\leanid{short\_rep\_identity}) and using $0 \le u_0 < Q$ gives $0 \le 2 D(x) < 3\mu$ (\leanid{short\_rep\_window}, \leanid{short\_rep\_strict\_lt\_two\_mu}). Because $D(x) \equiv C(x) \pmod{\mu}$, $e(D(x)/\mu) = e(C(x)/\mu) = e(P(x+l))$. Finally, $A(x) < t Q 2^{kn}$, so $q < t 2^{kn} < 2^{h}$, keeping all auxiliary integers in $O(h) = O_k(n)$ bits; uniqueness of $(q, u_0)$ is \leanid{quotient\_pair\_unique}.
+\end{proof}
+
+\subsection*{Exact integer moments via Chinese Remainder Theorem}
+To evaluate $S = \sum_x e(D(x)/\mu)$ to absolute error $\le 2^{-b}$, choose $J = \max(b + n + 80, 64)$ and consider the integer moments $M_j := \sum_x D(x)^j$ for $0 \le j < J$. Since $0 \le 2\pi D(x)/\mu < 4\pi < 13$ and $J \ge 26$, successive terms of $13^j/j!$ decrease by at least a factor of $2$ (\leanid{taylor\_tail\_halving}), ensuring that the Taylor truncation error satisfies
+\[
+  \left| S - \sum_{j=0}^{J-1} \frac{(2\pi i / \mu)^j}{j!}\, M_j \right| \le V \cdot \frac{(4\pi)^J}{J!} < 2^{-b-5}.
+\]
+Because $0 \le M_j < 2^n (2\mu)^j < 2^K$ with $K := n + (J-1)\lceil \log_2(2\mu) \rceil + 2$, taking pairwise coprime maximal prime powers $m = p^{e_p} \le 2K$ yields $\prod_m m = \operatorname{lcm}(1,\dots,2K) > 2^K$ for $K \ge 2$ (since $\binom{2K}{K} \mid \operatorname{lcm}(1,\dots,2K)$). For each modulus $m$ and residue $r \in \{0,\dots,m-1\}$, define the histogram count $H_{m,r} := \#\{x \in \mathcal{B} : D(x) \equiv r \pmod{m}\}$, which equals the exact number of integer solutions $(x, q, u_0, y)$ to the pair of degree-$k$ integer equations
+\begin{equation}\label{eq:two-eqs}
+  \begin{aligned}
+    A(x) - Q q - u_0 &= 0, \\
+    \sum_\nu (c_\nu \bmod m) x^\nu + ((-\mu) \bmod m) q - m y - r &= 0,
+  \end{aligned}
+\end{equation}
+with $0 \le u_0 < Q$, $0 \le q < 2^{h+2}$, $0 \le y < 2^{h+3}$, and box bounds on $x$. Indeed, by \leanid{modular\_residue\_identity}, the second equation admits a unique nonnegative $y$ if and only if $D(x) \equiv r \pmod{m}$. Hence $M_j \equiv \sum_{r=0}^{m-1} H_{m,r} r^j \pmod{m}$, and exact CRT reconstruction recovers every $M_j$ uniquely (\leanid{crt\_moment\_unique}) using at most $4K^2 = \poly(\mathcal{L}+b)$ counting calls. If $\mathcal{L}+b+2 \ge 2^n$, direct enumeration already runs in $\poly(\mathcal{L}+b)$; otherwise $\log_2(2K) = O(n)$, so every coefficient and variable in~\eqref{eq:two-eqs} has bit width $O_k(n)$. Combining this with Theorem~\ref{thm:bivariate-carry} below and~\cite[Theorem~D.1]{Ope26} yields our main result:
+
+\begin{theorem}[Deterministic subexponential evaluation of general degree-$k$ exponential sums]
+\label{thm:main-moments}
+Fix an integer degree $k \ge 3$, and assume~\cite[Theorem~D.1]{Ope26}. For every rational polynomial $P \in \QQ[X_1,\dots,X_a]$ of total degree at most $k$, every integer box $\mathcal{B}$ with bit length $n = \sum_i \lceil \log_2 L_i \rceil$ and dimension $a = O_k(n^{9/10}/\log(n+2))$, and every precision $b \ge 0$, two integers $u, v$ satisfying $|S(P,\mathcal{B}) - 2^{-b-2}(u + iv)| \le 2^{-b}$ can be computed deterministically in binary time
+\[
+  (\mathcal{L} + b + 2)^{O_k(1)}\, 2^{O_k(n / \sqrt{\log_2(n+2)})}
+\]
+and space $\poly_k(\mathcal{L} + b + 2)$.
+\end{theorem}
+
+\begin{corollary}[Deterministic $p^{o(1)}$ evaluation of degree-$k$ Birch/Weyl sums modulo prime $p$]
+\label{cor:birch}
+Fix an integer $k \ge 3$. For any prime $p$, any polynomial $f \in \FF_p[X]$ of degree $k$, any subinterval $[l, l+L) \subseteq [0, p)$, and any accuracy $b = \poly(\log p)$, the incomplete or complete Weyl/Birch sum $\sum_{x=l}^{l+L-1} e(f(x)/p)$ is evaluated deterministically to absolute error $2^{-b}$ in time $p^{o(1)} = 2^{O_k(\log p / \sqrt{\log\log p})}$ and $\poly_k(\log p)$ space (asymptotically beating $\widetilde{O}(p^{1-1/k})$ splitting).
+\end{corollary}
+
+\section{Linear-wire bivariate \texorpdfstring{$(Y, Z)$}{(Y, Z)} networks and signed carry chains}
+\label{sec:bivariate}
+
+We now show how to count solutions to a constant number of dense degree-$k$ integer equations $F(x) = \sum_\nu f_\nu x^\nu = 0$ over $d$ nonnegative integer variables of total bit length $O_k(n)$ using strictly $O_k(n)$ wires.
+
+Set $w = \lceil \log_2(n + 2) \rceil$, $B = 2^w$, choose a block-width parameter $r \ge 1$ (tuned below), and set $R = B^r$. Decompose each variable or coefficient integer $z$ in base $B$ into blocks of $r$ digits (applying the sign of $z$ to all digits of a negative coefficient):
+\[
+  z^*(Y, Z) = \sum_{j \ge 0} \sum_{\ell = 0}^{r-1} z_{j,\ell} Y^\ell Z^j, \qquad z^*(B, R) = z.
+\]
+Let $J_0 = O_k(1 + n/(rw))$ bound the block count of every variable or coefficient, and let $U = O_k(d + n/(rw))$ be the total number of variable blocks. Define the formal bivariate polynomial
+\[
+  G(Y, Z) = \sum_\nu f_\nu^*(Y, Z) \prod_{i=1}^d \bigl(x_i^*(Y, Z)\bigr)^{\nu_i}, \qquad G(B, R) = F(x).
+\]
+Because each monomial product contains at most $k + 1$ factors (one coefficient and at most $k$ variables), we have $\deg_Y G \le (k+1)(r-1)$ and $\deg_Z G \le (k+1)(J_0-1)$, so
+\[
+  D_k := (k+1)r - k, \qquad E_k := (k+1)J_0 - k
+\]
+strictly exceed $\deg_Y G$ and $\deg_Z G$, respectively (\leanid{bivariate\_degY\_points}, \leanid{bivariate\_degZ\_blocks}). With $T \le \binom{d+k}{k}$ monomials, every integer coefficient $g_{\ell,j}$ of $G(Y, Z)$ satisfies $|g_{\ell,j}| \le H := T (r J_0)^{k+1} B^{k+1}$. Since $k$ is fixed and $d \le n$, $\log_2 H = O_k(w)$, so Bertrand's postulate yields in deterministic $\poly_k(n)$ time a prime $p > 2H + D_k$ of bit length $O_k(w)$.
+
+\begin{theorem}[Linear-wire bivariate interpolation and signed carry network]
+\label{thm:bivariate-carry}
+Construct a Boolean tensor network with four layers of polynomial-time local indicator vertices (subdivided by binary equality vertices to form a bipartite graph with $\Delta_R = 2$):
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{Input blocks:} each variable block checks its $D_k$ evaluations at $\theta \in \{0,\dots,D_k-1\}$ modulo $p$ directly from its $rw$ input bits, plus linear-wire comparators for box bounds.
+  \item \textbf{Shared evaluation:} for each $\theta \in \{0,\dots,D_k-1\}$, a single vertex reads the $U$ block evaluations, knows the coefficients of $F$ as part of its description, and verifies the $E_k$ coefficients of $G(\theta, Z) \in \FF_p[Z]$ (iterating locally over all $T$ monomials without extra wires).
+  \item \textbf{Lagrange recovery:} for each $j \in \{0,\dots,E_k-1\}$, a vertex reads the $D_k$ evaluations of $[Z^j]G(\theta, Z) \bmod p$, interpolates $g_{\ell,j} \bmod p$, takes the unique centered representative in $[-H, H]$ (since $p > 2H$, \leanid{centered\_rep\_unique}), rejects any value outside $[-H, H]$, and forms $W_j := \sum_{\ell < D_k} g_{\ell,j} B^\ell$.
+  \item \textbf{Signed carry chain:} the same vertex checks $W_j + c_j = R c_{j+1}$ with $c_0 = c_{E_k} = 0$, using injective signed binary encodings of width $O_k(rw)$ bits.
+\end{enumerate}
+Then:
+\begin{enumerate}[label=(\alph*),leftmargin=1.8em,itemsep=2pt]
+  \item Every valid box assignment $x$ has a \emph{unique} extension to all internal wires if and only if $F(x) = 0$, and zero extensions otherwise.
+  \item The total wire count $M$ and maximum left degree $\Delta_L$ satisfy
+  \begin{equation}\label{eq:wires-deg}
+    M = O_k(n + d r w), \qquad \Delta_L = O_k(r w + d w + n/r).
+  \end{equation}
+  In particular, for any exponent $\alpha \in (\tfrac{1}{2}, \tfrac{9}{10}]$ with $r = \lceil n^{1-\alpha} \rceil$ and $d = O_k(n^\alpha/w)$, we have $M = O_k(n)$ and $\Delta_L = O_k(n^\alpha)$. At fixed dimension $d = O(1)$ (or $d = O_k(\sqrt{n/w})$), taking $r = \lceil \sqrt{n/w} \rceil$ achieves $M = O_k(n)$ and $\Delta_L = O_k(\sqrt{n\log n})$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{(a)} By Lagrange interpolation over $\FF_p$ (valid because $D_k < p$) and centered uniqueness modulo $p > 2H$, each $W_j$ is reconstructed identically over $\ZZ$ with $\sum_{j=0}^{E_k-1} W_j R^j = G(B, R) = F(x)$. By \leanid{carry\_chain\_zero\_iff}, a carry sequence with $c_0 = c_{E_k} = 0$ exists if and only if $\sum_j W_j R^j = 0$, and each step is uniquely determined (\leanid{carry\_step\_unique}). Setting $H' = D_k H B^{D_k-1}$, we have $|W_j| \le H'$ and $R = B^r \ge 2$, so \leanid{carry\_width\_stable} inductively preserves $|c_j| \le H'$, proving that every carry fits in $\lceil \log_2(H'+1) \rceil + 1 = O_k(rw)$ bits.
+
+\emph{(b)} Input words, copies, and comparators use $O_k(n)$ wires; the two $\FF_p$ evaluation interfaces use $O_k(D_k(U + E_k)w) = O_k(d r w + n)$ wires; the carry chain uses $O_k(E_k r w) = O_k(r w + n)$ wires, giving $M = O_k(n + d r w)$ (\leanid{linear\_wire\_tradeoff}). Vertex degrees are $O_k(rw + D_k w) = O_k(rw)$ at input and interpolation/carry vertices, and $O_k((U + E_k)w) = O_k(dw + n/r)$ at evaluation vertices, yielding~\eqref{eq:wires-deg}. Substituting $r = \lceil n^{1-\alpha}\rceil$ or $r = \lceil \sqrt{n/w}\rceil$ (\leanid{sqrt\_degree\_balance}) gives the claimed bounds.
+\end{proof}
+
+\section{Single-contraction polynomial evaluation for linear precision}
+\label{sec:single}
+
+When $b = O(n)$, we avoid the $O(K^2)$ CRT calls by using the variable truncation-order polynomial ring $(\ZZ/2^{P_0}\ZZ)[X]/(X^\ell)$ directly allowed by~\cite[Theorem~D.1]{Ope26}.
+
+\begin{theorem}[Single-contraction reduction for degree $k \ge 3$ and $b = O(n)$]
+\label{thm:single-contraction}
+Set $h = b + (k+1)n + \lceil \log_2(t+1) \rceil + 8$, $Q = 2^h$, and $A(x) = \sum_\nu \lfloor Q c_\nu/\mu \rfloor x^\nu$. Impose the single degree-$k$ equation $A(x) = Q q + r$ ($0 \le r < Q$) via Theorem~\ref{thm:bivariate-carry}, and partition the $h$ bits of $r$ into $g = \lceil n^{1/3} \rceil$ contiguous chunks $r = \sum_{j=1}^g r_j$. Set $F = b + n + \lceil \log_2 g \rceil + 6$, $w_{\mathrm{dig}} = \lceil n/g \rceil$, $B_{\mathrm{dig}} = 2^{w_{\mathrm{dig}}}$, $L = \lceil (F+2)/w_{\mathrm{dig}} \rceil$, $S_0 = g(L-1) + 1$, $\ell = (g+1)S_0$, and $P_0 = n + g(w_{\mathrm{dig}} + \lceil \log_2(2L) \rceil) + 2$. Attach to each chunk $r_j$ a local polynomial weight vertex computing a Gaussian integer $z_j = \sum_{d=0}^{L-1}(a_{j,d} + i b_{j,d})B_{\mathrm{dig}}^d$ within $|2^{-F}z_j - e(r_j/Q)| \le 2^{-F}$ and outputting
+\[
+  T_j(X) = \sum_{d=0}^{L-1} \bigl(a_{j,d} X^d + b_{j,d} X^{S_0 + d}\bigr) \in (\ZZ/2^{P_0}\ZZ)[X]/(X^\ell).
+\]
+Then one contraction of this $O_k(n)$-wire network computes $\sum_x \prod_{j=1}^g T_j(X)$ without degree wrap-around or modular overflow, recovering both real and imaginary parts of $S(P, \mathcal{B})$ to absolute error $< 2^{-b}$ from its centered coefficients $C_{q S_0 + d}$ via $2^{-Fg}\sum_{q=0}^g i^q \sum_{d=0}^{S_0-1} C_{qS_0 + d} B_{\mathrm{dig}}^d$.
+\end{theorem}
+
+\begin{proof}
+Replacing $C(x)/\mu$ by $A(x)/Q$ incurs error at most $2\pi \cdot 2^n t 2^{kn - h} < 2^{-b-5}$. With $\delta = 2^{-F}$, product telescoping across $g$ factors incurs error at most $2^n g \delta (1+\delta)^{g-1} \le 2^{n+1} g \delta \le 2^{-b-5}$ (\leanid{phase\_product\_telescoping}, \leanid{phase\_product\_error\_factor}). In $\prod_{j=1}^g T_j(X)$, every monomial has exponent $q S_0 + d$ with $0 \le q \le g$ and $0 \le d \le g(L-1) < S_0$; by \leanid{gaussian\_poly\_index\_injective} and \leanid{gaussian\_poly\_deg\_lt\_ell}, $(q, d)$ is uniquely recoverable with zero wrap-around modulo $X^\ell$. Every summed integer coefficient satisfies $|C_e| \le 2^n (2 L B_{\mathrm{dig}})^g \le 2^{P_0 - 2} < 2^{P_0 - 1}$ (\leanid{single\_contraction\_no\_overflow}, \leanid{single\_contraction\_centered\_safe}), so centered lifting modulo $2^{P_0}$ is exact. Finally, $g = \lceil n^{1/3}\rceil$ gives $w_{\mathrm{dig}} = \Theta(n^{2/3})$, $L = O(n^{1/3})$, $S_0 = O(n^{2/3})$, $\ell = O(n)$, $P_0 = O(n)$, and phase-vertex degree $O(h/g) = O(n^{2/3})$.
+\end{proof}
+
+\begin{proposition}[Structural degree floor of the single-contraction ring]
+\label{prop:single-floor}
+In Theorem~\ref{thm:single-contraction}, whenever $F \ge n$ and $w_{\mathrm{dig}} = \lceil n/g \rceil$ (so $L - 1 \ge g$), the truncation length satisfies $\ell = (g+1)(g(L-1)+1) \ge g^3$ (\leanid{single\_contraction\_truncation\_cubic\_lower}). Enforcing $\ell = O(n)$ therefore requires $g = O(n^{1/3})$, locking the phase-group vertex degree at $\Delta_{\mathrm{phase}} = \Theta(h/g) = \Omega(n^{2/3})$.
+\end{proposition}
+
+Consequently, in Theorem~\ref{thm:single-contraction}, choosing $r = \lceil n^{1/3} \rceil$ in Theorem~\ref{thm:bivariate-carry} matches $\Delta_L = O_k(n^{2/3})$ across both the interpolation and phase layers for all dimensions $d = O_k(n^{2/3}/\log n)$.
+
+\section{Tight finite one-step witnesses and growing dimension}
+\label{sec:witnesses}
+
+In our companion paper~\cite[Sections~2--3]{Rol26}, we proved that the $+8M(a+1)$ jet-shift penalty of~\cite[Lemma~D.5]{Ope26} cancels identically on every active Hermite node, derived the globally optimal tapered profile $\Lambda_{\mathrm{opt}}(u) = 36\cdot 4^{u-1}/((6u+4)4^{u-1}-1)$, proved global integer optimality of $r = 9$, and established the two-pass absolute-threshold bipartite labeling criterion~\cite[eq.~(7)]{Rol26}:
+\begin{equation}\label{eq:two-pass}
+  M/\Delta_L > R \ln(2R) / H(d_1), \qquad M/\Delta_R > R^2 \ln(2R^2) / H(d_2), \qquad R = r^u.
+\end{equation}
+Because our subdivided counting networks satisfy $\Delta_R = 2$ and $\Delta_L = O_k(M^\alpha)$ (or $\Delta_L = O_k(\sqrt{M\log_2 M})$ at fixed dimension), eq.~\eqref{eq:two-pass} reveals an immediate quantitative phenomenon:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item For $\alpha > \tfrac{1}{2}$, the left pass forces $\log_2 M > \tfrac{1}{1-\alpha}\log_2 R$, dominating the right pass ($2\log_2 R$).
+  \item At $\alpha = \tfrac{1}{2}$ ($\Delta_L \le M^{1/2}$), $\tfrac{1}{1-\alpha} = 2$ \emph{equalizes both passes} (\leanid{two\_pass\_half\_balance}).
+\end{itemize}
+Table~\ref{tab:witnesses} reports exact integer-verified one-step leaf-visit witnesses ($B_{\mathrm{leaf}} < M$ at $M = 2^w$, same subdivided wire unit and $\delta = 1/500$ protocol as~\cite[Table~1]{Rol26}), computed by \path{scripts/verify_pass12_weyl_exponential_sums.py}.
+
+\begin{table}[htbp]
+\centering\small\setlength{\tabcolsep}{4.5pt}
+\caption{Exact one-step finite leaf-visit witnesses ($B_{\mathrm{leaf}} < M$ at $M = 2^w$, $r = 9$, $\Delta_R = 2$) for each degree regime of Theorems~\ref{thm:bivariate-carry}--\ref{thm:single-contraction}, compared against the published Appendix~D baseline ($w_{\mathrm{pub}}$) and the original $\Delta_L \le M^{9/10}$ published threshold ($w = \WeylNineTenthsPubExp$).}\label{tab:witnesses}
+\begin{tabular}{@{}l r rr rr r r@{}}
+\toprule
+& \textbf{Pub.} & \multicolumn{2}{c}{\textbf{Ours} ($P_0 \le M$)} & \multicolumn{2}{c}{\textbf{Ours} ($P_0 \le 10M$)} & \textbf{Gain} & \textbf{Gain vs} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Left degree cap $\Delta_L$ & $w_{\mathrm{pub}}$ & $w$ & $u, a$ & $w$ & $u, a$ & $w_{\mathrm{pub}}/w$ & $\WeylNineTenthsPubExp$ \\
+\midrule
+\WeylWitnessRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+Thus, for one-dimensional degree-$k$ Birch/Weyl sums ($a = 1$, $r = \lceil \sqrt{n/w}\rceil$, $\Delta_L = O_k(\sqrt{M\log_2 M})$), the exact finite one-step leaf-visit exponent drops from $\WeylNineTenthsPubExp$ (published Appendix~D at $M^{9/10}$) to $\mathbf{\WeylSqrtLogExp}$: a \textbf{$\WeylSqrtLogGain\times$} reduction in exponent, only $11$ bits above the degree-$3$ floor $\WeylFloorExp$ of~\cite{Rol26}. For the single-contraction variant ($\Delta_L \le M^{2/3}$, Proposition~\ref{prop:single-floor}), it drops to $\mathbf{\WeylTwoThirdsExp}$ ($\WeylTwoThirdsGain\times$ reduction).
+
+\begin{proposition}[White-box extension to growing dimension $a \log(n+2) = o(n)$]
+\label{prop:growing-dim}
+Whereas Theorem~\ref{thm:main-moments} invokes~\cite[Theorem~D.1]{Ope26} as a black box (requiring $\Delta_L \le s^{9/10}$, hence $a = O_k(n^{9/10}/\log n)$), inspecting the internal degree-slack parameter $\lambda = \lfloor \log_2(s/\Delta) \rfloor$ of~\cite[Appendix~D]{Ope26} directly allows any dimension $a$ satisfying $a \log_2(n+2) = o(n)$: taking $r = 1$ gives $M = O_k(n + a w) = O_k(n)$ and $\Delta_L = O_k(a w) = o(n)$, so $\lambda = \log_2(n/(a w)) \to \infty$, preserving a strictly sublinear exponent $O_k(n/\sqrt{\lambda}) = o(n)$. Conversely, dense degree-$k$ polynomials on $n$ Boolean variables ($a = n$, $T = \binom{n+k}{k}$) remain outside this regime.
+\end{proposition}
+
+\section{Structural obstructions: why \texorpdfstring{$L_N[1/2, c]$}{L\_N[1/2, c]} lies beyond generic tensor contraction}
+\label{sec:barriers}
+
+A natural next target for one-dimensional exponential sums is a complexity of type $L_N[1/2, c] = \exp(c\sqrt{\log N \log\log N}) = 2^{O(\sqrt{n \log n})}$, substantially stronger than $2^{O(n/\sqrt{\log n})}$. We prove two exact obstructions showing that neither Cauchy--Hermite parameter tuning nor the spectral functionals of~\cite{Ope26b} can cross this boundary.
+
+\begin{theorem}[Packing ceiling of Cauchy--Hermite contraction]
+\label{thm:packing-barrier}
+In any Cauchy--Hermite contraction step on $M = 2^w$ wires with $r$ groups and $u$ active Hermite levels, the active pair-label count $r^{2u}$ must satisfy $r^{2u} \le M$.
+\begin{enumerate}[label=(\alph*),leftmargin=1.8em,itemsep=2pt]
+  \item Under the published Appendix~D packing condition $2^{26u} \le 2^w$~\cite{Ope26}, one obtains $26 u \le w$ (\leanid{packing\_ceiling\_\allowbreak openai\_d1}).
+  \item Even at the globally optimal group count $r = 9$ of~\cite{Rol26}, $9^{2u} \le 2^w$ forces $19 u \le 3 w$ (\leanid{packing\_ceiling\_r9\_tight}), i.e.\ $u \le \tfrac{3}{19}\log_2 M \approx 0.15789 \log_2 M$ (within $0.1\%$ of $\tfrac{1}{2\log_2 9} \approx 0.15773$).
+\end{enumerate}
+Consequently, since every active level contributes at most $O(M/\sqrt{u})$ mode exponent bits via~\cite[Theorem~2.2]{Rol26}, no tuning of $(r, u, a)$ on $M = O(n)$ wires can reduce the exponent $M/\sqrt{u}$ below $\Omega(n/\sqrt{\log n})$ (\leanid{packing\_blocks\_L\_half}), leaving $L_N[1/2, c]$ structurally unreachable within the Cauchy--Hermite framework alone.
+\end{theorem}
+
+\begin{proof}
+Part~(a) follows immediately from monotonicity of $2^x$. For part~(b), $2^{19} = 524\,288 < 531\,441 = 9^6$, so $2^{19u} \le 9^{6u} = (9^{2u})^3 \le 2^{3w}$, giving $19u \le 3w$. Since $M = O(n)$ implies $u = O(\log n)$, $u < n$ for all sufficiently large $n$, hence $n u < n^2$ and $n/\sqrt{u} > \sqrt{n}$.
+\end{proof}
+
+\begin{theorem}[Universal non-diagonal barrier for rank-$r$ scored exterior powers]
+\label{thm:nondiag-barrier}
+Let $n = 3k$ and let $P_s = Q_{s^{(1)}} \times \dots \times Q_{s^{(k)}} \subset [-1, 1]^{3k}$ be the Cartesian product of $k$ three-dimensional ideal geodes $Q_{u} = \operatorname{conv}(\{u, \pm e_1, \pm e_2, \pm e_3\})$ with hidden spike $s = (s^{(1)},\dots,s^{(k)}) \in \{-1, 1\}^{3k}$. Then:
+\begin{enumerate}[label=(\alph*),leftmargin=1.8em,itemsep=2pt]
+  \item For every vector $z = (z^{(1)},\dots,z^{(k)}) \in \RR^{3k}$ whose coordinates within each block have distinct magnitudes (a full-measure set), $z$ exposes at most $2^k$ of the $8^k$ spikes on $P_s$, i.e.\ fraction at most $2^k/8^k = 2^{-2k} = 2^{-2n/3}$ (\leanid{geode3\_at\_most\_\allowbreak two\_exposed}, \leanid{product\_geode\_\allowbreak visibility\_ratio}).
+  \item For \emph{any} probability distribution $\mu$ on $\RR^{3k}$ independent of $s$ (including arbitrarily correlated non-diagonal Gaussians $L^\top Z$), $\EE_{s}[\Pr_{z\sim\mu}(z\text{ exposes } s)] \le 2^{-2n/3}$.
+  \item For any rank-$r$ scored exterior power functional $\Phi(\mathbf{K}) = \EE_Z \max_{B\text{ basis}} \sum_{i \in B} h_{K_i}(Z, 1)$~\cite[Appendix~B]{Ope26b} built over $s$ convex bodies $K_i$ probing $P_s$ linearly along $L_i^\top Z$, the probability that at least one direction exposes $s$ is at most $s \cdot 2^{-2n/3}$ (\leanid{scored\_exterior\_union\_bound}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Additivity of support functions on Cartesian products reduces exposure of $s$ on $P_s$ to simultaneous exposure of $s^{(b)}$ on $Q_{s^{(b)}}$ for every $b \in \{1,\dots,k\}$. On a single $3$-block with w.l.o.g.\ $|z_0| > |z_1| > |z_2|$, the condition $s_0 z_0 + s_1 z_1 + s_2 z_2 > |z_0|$ uniquely fixes the signs $s_0$ and $s_1$ (\leanid{geode3\_ordered\_fixes\_top\_two}), leaving at most the $2$ choices $s_2 \in \{-1, 1\}$ out of $8$. Taking the product over $k$ independent blocks and applying Fubini's theorem (plus a union bound over $s$ bodies) concludes the proof.
+\end{proof}
+
+\begin{remark}[Single-ring polynomial regimes vs.\ mixed-ring hardness]
+\label{rem:single-ring}
+Our obstructions illuminate a sharp dichotomy. When an exponential sum or counting problem lives inside a \emph{single} compatible algebraic structure---most classically complete exponential sums modulo high prime powers $p^m$ ($m \ge 2$), which collapse via $p$-adic stationary phase and Hensel lifting~\cite[\S 12.3]{IK04},~\cite{CZ99}, as well as pure $2$-adic carry identities $\bmod\, 2^k$ or $\FF_2$-affine/Clifford stabilizer networks---polynomial-time evaluation holds in practice despite exponential real tensor rank. The practical wall arises precisely when two incompatible structures interact: $\ZZ/2^n\ZZ$ carry arithmetic coupled with a \emph{prime} modulus $p$ or a \emph{truncated interval} $[0, N)$ (breaking $p$-adic linearization and character orthogonality) in Weyl/Birch sums; $\FF_2$ bitwise layers coupled with $\ZZ/2^{32}\ZZ$ additions in ARX ciphers; or two coupled $\FF_2$-quadratic blocks (equivalent to Unique-3-SAT under~\cite{VV86}). Reaching $L_N[1/2, c]$ for 1D cubic sums therefore requires genuinely analytic-arithmetic tools beyond generic Boolean or real tensor contraction.
+\end{remark}
+
+\section{Formal verification in Lean 4.36.0 and reproducible audits}
+\label{sec:lean}
+
+The companion Lean package \path{lean_weyl/} builds under pure Lean~4.36.0~\cite{MU21} using only its standard library (zero Mathlib dependency). All 35 named theorems across four modules are mechanically verified with zero \texttt{sorry} and zero custom axioms, audited by \path{lean_weyl/Main.lean} (Table~\ref{tab:lean}).
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.16}
+\caption{All 35 theorems mechanically verified in pure Lean~4.36.0 (\texttt{lean\_weyl/}). Zero \texttt{sorry}, zero custom axioms, zero Mathlib.}
+\label{tab:lean}
+\begin{tabular}{@{}p{3.4cm}>{\raggedright\arraybackslash}p{8.3cm}>{\raggedright\arraybackslash}p{3.1cm}@{}}
+\toprule
+\textbf{Module} & \textbf{Verified Theorems (35 total)} & \textbf{Axioms} \\
+\midrule
+\texttt{ShortRepresentative} (10) &
+\texttt{quotient\_pair\_unique}, \texttt{coarse\_monomial\_bound}, \texttt{coarse\_poly\_error\_bound}, \texttt{short\_rep\_identity}, \texttt{short\_rep\_window}, \texttt{short\_rep\_strict\_lt\_two\_mu}, \texttt{modular\_residue\_identity}, \texttt{crt\_moment\_unique}, \texttt{degree\_k\_monomial\_bound}, \texttt{taylor\_tail\_halving} &
+Standard Lean core only (\texttt{propext}, \texttt{Quot.sound}, \texttt{Classical.choice}) \\
+\addlinespace[4pt]
+\texttt{BivariateCarry} (9) &
+\texttt{bivariate\_degY\_points}, \texttt{bivariate\_degZ\_blocks}, \texttt{centered\_rep\_unique}, \texttt{carry\_chain\_iff\_zero}, \texttt{carry\_chain\_zero\_iff}, \texttt{carry\_step\_unique}, \texttt{carry\_width\_stable}, \texttt{linear\_wire\_tradeoff}, \texttt{sqrt\_degree\_balance} &
+Standard Lean core only \\
+\addlinespace[4pt]
+\texttt{SingleContraction} (7) &
+\texttt{phase\_product\_telescoping}, \texttt{phase\_product\_error\_factor}, \texttt{gaussian\_poly\_index\_injective}, \texttt{gaussian\_poly\_deg\_lt\_ell}, \texttt{single\_contraction\_no\_overflow}, \texttt{single\_contraction\_centered\_safe}, \texttt{single\_contraction\_truncation\_cubic\_lower} &
+Standard Lean core only \\
+\addlinespace[4pt]
+\texttt{BarriersAndPacking} (9) &
+\texttt{packing\_ceiling\_r9\_coarse}, \texttt{packing\_ceiling\_r9\_tight}, \texttt{packing\_ceiling\_openai\_d1}, \texttt{packing\_blocks\_L\_half}, \texttt{two\_pass\_half\_balance}, \texttt{geode3\_ordered\_fixes\_top\_two}, \texttt{geode3\_at\_most\_two\_exposed}, \texttt{product\_geode\_visibility\_ratio}, \texttt{scored\_exterior\_union\_bound} &
+Standard Lean core only (0 axioms for 2 theorems) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Independently, the standard-library Python entry point \path{scripts/verify_pass12_weyl_exponential_sums.py} recalculates all exact witnesses of Table~\ref{tab:witnesses}, emits the synchronized LaTeX macro file \path{paper/weyl_exponential_sums_numbers.tex}, and audits every reduction stage across degrees $k \in \{3, 4, 5\}$ (Table~\ref{tab:audits}). The recursive contraction engine of~\cite{Ope26} is not executed; small-box enumerations validate the algebraic reductions, CRT moments, interpolation/carry chains, and polynomial ring decoding exactly.
+
+\begin{table}[htbp]
+\centering\footnotesize\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.16}
+\caption{End-to-end exact verification suite executed by \texttt{scripts/verify\_pass12\_weyl\_exponential\_sums.py}.}
+\label{tab:audits}
+\begin{tabular}{@{}p{5.2cm} r >{\raggedright\arraybackslash}p{7.8cm}@{}}
+\toprule
+\textbf{Audit Component} & \textbf{Checks} & \textbf{Verified Outcome} \\
+\midrule
+One-step leaf-visit witnesses (Table~\ref{tab:witnesses}) & 12 & Exact integer $B_{\mathrm{leaf}} < M$ across 6 degree regimes ($P_0/M \in \{1, 10\}$) \\
+Degree $k \in \{3,4,5\}$ CRT moment reductions & \WeylMomentCases\ cases & \WeylTotalMomentsExact\ exact CRT moments; max error $\WeylMaxErrMoment\cdot 2^{-b}$ (incl.\ Birch $\bmod p$) \\
+Bivariate $(Y,Z)$ + signed carry ($k \in \{3,4,5\}$) & \WeylCarryChecks & \WeylCarryTrue/\WeylCarryTrue\ true accepted (143 nonzero carry), \WeylCarryFalse/\WeylCarryFalse\ false rejected \\
+Single-contraction ring $(\ZZ/2^{P_0}\ZZ)[X]/(X^\ell)$ & \WeylSingleCases\ cases & 4/4 exact ring matches ($k=3,4,5$); max error $\WeylMaxErrSingle\cdot 2^{-b}$ \\
+Non-diagonal 3D-geode barrier ($k=1..4$) & 4\,000 & Exact empirical exposure ratio $1.000000 \times 2^{-2n/3}$ across all 4 dims \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+By breaking the $\Theta(n\log n)$ multiplication-wire barrier through short phase representatives, bivariate $(Y, Z)$ interpolation, and signed carry chains, general rational exponential sums of any fixed degree $k \ge 3$ reduce to strictly $O_k(n)$-wire Boolean tensor networks, yielding deterministic $2^{O_k(n/\sqrt{\log n})}\poly(\mathcal{L}+b)$ evaluation and $p^{o(1)}$ deterministic degree-$k$ Birch/Weyl sums modulo large primes $p$. Paired with the sharp Cauchy--Hermite thresholds of~\cite{Rol26}, fixed-dimension one-step leaf-visit witnesses drop by a factor of $\WeylSqrtLogGain\times$ in exponent to $2^{\WeylSqrtLogExp}$ (and to $2^{\WeylTwoThirdsExp}$ for single-contraction linear-precision evaluation). At the same time, our Lean-verified packing ceiling ($19u \le 3w$) and non-diagonal $2^{-2n/3}$ geode barrier demarcate the exact limit of generic tensor contraction: crossing from $2^{O(n/\sqrt{\log n})}$ to $L_N[1/2, c]$ remains an open analytic-arithmetic frontier.
+
+\section*{Acknowledgments and AI assistance}
+The author directed this research. Gemini and Antigravity assisted with the degree-$k$ generalization, finite-witness analysis, obstruction proofs, Lean~4.36.0 formalization, and manuscript preparation. ChatGPT and Codex assisted with the original cubic reduction notes and cross-checks. The author assumes full scientific responsibility for this paper (ORCID: \texttt{0009-0007-1319-7083}).
+
+\bibliographystyle{plain}
+\bibliography{references_weyl}
+\end{document}

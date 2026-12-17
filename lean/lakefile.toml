@@ -1,0 +1,10 @@
+name = "WeylSums"
+version = "0.1.0"
+defaultTargets = ["WeylSums", "verify_axioms"]
+
+[[lean_lib]]
+name = "WeylSums"
+
+[[lean_exe]]
+name = "verify_axioms"
+root = "Main"

@@ -1,0 +1,64 @@
+\begin{thebibliography}{10}
+
+\bibitem{CZ99}
+Todd Cochrane and Zhiyong Zheng.
+\newblock Pure and mixed exponential sums.
+\newblock {\em Acta Arithmetica}, 91(3):249--278, 1999.
+
+\bibitem{MU21}
+Leonardo de~Moura and Sebastian Ullrich.
+\newblock The {Lean 4} theorem prover and programming language.
+\newblock In {\em Automated Deduction -- CADE 28}, volume 12699 of {\em Lecture
+  Notes in Computer Science}, pages 625--635. Springer, 2021.
+
+\bibitem{HvdH21}
+David Harvey and Joris van~der Hoeven.
+\newblock Integer multiplication in time {$O(n\log n)$}.
+\newblock {\em Annals of Mathematics}, 193(2):563--617, 2021.
+
+\bibitem{IK04}
+Henryk Iwaniec and Emmanuel Kowalski.
+\newblock {\em Analytic Number Theory}, volume~53 of {\em AMS Colloquium
+  Publications}.
+\newblock American Mathematical Society, Providence, RI, 2004.
+
+\bibitem{Zha26}
+Kzoacn.
+\newblock Subexponential elliptic-curve discrete logarithm and quadratic box
+  exponential sums (\texttt{ec-dlog-lean-v1}).
+\newblock GitHub Release, 2026.
+\newblock \url{https://github.com/kzoacn/math/releases/tag/ec-dlog-lean-v1}.
+
+\bibitem{Ope26b}
+{OpenAI}.
+\newblock Arithmetic tensor geometry.
+\newblock Preprint, 11 December 2026.
+\newblock \url{https://github.com/openai/math}.
+
+\bibitem{Ope26}
+{OpenAI}.
+\newblock The exponential time hypothesis is false.
+\newblock Preprint, 17 October (revised 25 October) 2026.
+\newblock
+  \url{https://github.com/openai/math/blob/main/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/paper.pdf}.
+
+\bibitem{Rol26}
+Rodrigue Roland.
+\newblock Cauchy--hermite {Boolean} tensor contraction: precision loss, dense
+  factor bases and residual costs.
+\newblock Zenodo, 28 November 2026.
+\newblock \url{https://doi.org/10.5281/zenodo.24614957}.
+
+\bibitem{Sze26}
+Stefan Szeider.
+\newblock {OpenAI}'s claimed refutation of {ETH}: exhaustive search below
+  $2^{131071}$.
+\newblock Zenodo, 27 October 2026.
+\newblock \url{https://doi.org/10.5281/zenodo.23688832}.
+
+\bibitem{VV86}
+Leslie~G. Valiant and Vijay~V. Vazirani.
+\newblock {NP} is as easy as detecting unique solutions.
+\newblock {\em Theoretical Computer Science}, 47(1):85--93, 1986.
+
+\end{thebibliography}
