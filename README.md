@@ -1,7 +1,11 @@
 # Subexponential Deterministic Evaluation of General Polynomial Exponential Sums via Linear-Wire Boolean Tensor Contraction
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25324718.svg)](https://doi.org/10.5281/zenodo.25324718)
+[![ORCID](https://img.shields.io/badge/ORCID-0009--0007--1319--7083-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0009-0007-1319-7083)
+
 **Author:** Rodrigue ROLAND ([ORCID: 0009-0007-1319-7083](https://orcid.org/0009-0007-1319-7083))  
 **Date:** 17 December 2026  
+**Zenodo DOI:** [10.5281/zenodo.25324718](https://doi.org/10.5281/zenodo.25324718) (Concept DOI: [10.5281/zenodo.25324717](https://doi.org/10.5281/zenodo.25324717))  
 **Companion to:** *Cauchy--Hermite Boolean tensor contraction: precision loss, dense factor bases and residual costs* ([DOI: 10.5281/zenodo.24614957](https://doi.org/10.5281/zenodo.24614957) · [Repository](https://github.com/rodrigueroland/cauchy-hermite-contraction))
 
 ## Summary
